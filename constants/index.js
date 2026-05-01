@@ -11,9 +11,10 @@ const ROLES = Object.freeze({ ADMIN: 'admin', MANAGER: 'manager', STAFF: 'staff'
 const DEFAULT_REORDER_LEVEL = 5;
 
 // Pagination defaults
-const DEFAULT_PAGE       = 1;
-const DEFAULT_LIMIT      = 10;
-const MAX_LIMIT          = 100;
+const DEFAULT_PAGE        = 1;
+const DEFAULT_LIMIT       = 10;
+const MAX_LIMIT           = 100;
+const DEFAULT_SORT_FIELD  = 'createdAt';
 const ALLOWED_SORT_FIELDS = ['price', 'quantity', 'productName', 'createdAt', 'sku'];
 
 // HTTP status codes (semantic aliases)
@@ -33,4 +34,4 @@ const LOG_ACTIONS = Object.freeze({
   RESTORE: 'RESTORE',
 });
 
-module.exports = { ROLES, DEFAULT_REORDER_LEVEL, DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT, ALLOWED_SORT_FIELDS, HTTP, LOG_ACTIONS };
+module.exports = { ROLES, DEFAULT_REORDER_LEVEL, DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT, DEFAULT_SORT_FIELD, ALLOWED_SORT_FIELDS, HTTP, LOG_ACTIONS };
