@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Inventory Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--s:#161b22;--s2:#21262d;--b:#30363d;--t:#e6edf3;--m:#8b949e;--a:#7c3aed;--a2:#06b6d4;--g:#10b981;--y:#f59e0b;--r:#ef4444;--bl:#3b82f6}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+/* LOGIN */
+#loginView{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+.login-box{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:2.5rem;width:100%;max-width:420px}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-logo .icon{width:56px;height:56px;background:linear-gradient(135deg,var(--a),var(--a2));border-radius:14px;display:inline-grid;place-items:center;font-size:1.8rem;margin-bottom:.75rem}
+.login-logo h1{font-size:1.4rem;font-weight:700}
+.login-logo p{color:var(--m);font-size:.9rem;margin-top:.25rem}
+.demo-hint{background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:.85rem 1rem;margin-bottom:1.5rem;font-size:.82rem;color:var(--m);line-height:1.6}
+.demo-hint strong{color:var(--t)}
+label{display:block;font-size:.82rem;color:var(--m);font-weight:500;margin-bottom:.35rem}
+input[type=email],input[type=password],input[type=text],input[type=number],select{width:100%;background:var(--s2);border:1px solid var(--b);color:var(--t);padding:.7rem 1rem;border-radius:8px;font-size:.9rem;font-family:inherit;transition:.2s;outline:none}
+input:focus,select:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+.fg{margin-bottom:1.1rem}
+.btn{width:100%;padding:.75rem;border-radius:8px;border:none;font-size:.95rem;font-weight:600;font-family:inherit;cursor:pointer;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,var(--a),#6d28d9);color:#fff}
+.btn-primary:hover{opacity:.85}
+.err{color:var(--r);font-size:.82rem;margin-top:.5rem;text-align:center}
+/* APP */
+#appView{display:none}
+header{background:var(--s);border-bottom:1px solid var(--b);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:.65rem;font-size:1.1rem;font-weight:700}
+.logo-i{width:32px;height:32px;background:linear-gradient(135deg,var(--a),var(--a2));border-radius:8px;display:grid;place-items:center;font-size:1rem}
+.hdr-r{display:flex;align-items:center;gap:1rem}
+.user-chip{background:var(--s2);border:1px solid var(--b);border-radius:999px;padding:.3rem .85rem;font-size:.82rem;display:flex;align-items:center;gap:.5rem}
+.role-badge{padding:.15rem .5rem;border-radius:999px;font-size:.7rem;font-weight:600;background:rgba(124,58,237,.2);color:var(--a)}
+.btn-sm{padding:.4rem .85rem;border-radius:7px;border:none;font-size:.82rem;font-weight:500;cursor:pointer;font-family:inherit;transition:.2s}
+.btn-logout{background:rgba(239,68,68,.1);color:var(--r);border:1px solid rgba(239,68,68,.3)}
+main{max-width:1400px;margin:0 auto;padding:1.5rem 2rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+.sc{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:1.2rem 1.5rem;position:relative;overflow:hidden;transition:.2s}
+.sc:hover{border-color:var(--a);transform:translateY(-2px)}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gc,linear-gradient(90deg,var(--a),var(--a2)))}
+.sc .lbl{font-size:.72rem;color:var(--m);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
+.sc .val{font-size:1.8rem;font-weight:700}
+.sc .ico{position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:1.8rem;opacity:.12}
+.controls{display:flex;flex-wrap:wrap;gap:.65rem;margin-bottom:1.25rem;align-items:center}
+.sw{position:relative;flex:1;min-width:200px}
+.sw input{padding-left:2.2rem}
+.si{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--m);font-size:.9rem}
+.ctrls-r{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;margin-left:auto}
+.btn-f{background:var(--s2);color:var(--t);border:1px solid var(--b);border-radius:7px;font-family:inherit}
+.btn-f.on{background:rgba(124,58,237,.15);border-color:var(--a);color:var(--a)}
+.btn-add{background:linear-gradient(135deg,var(--a),#6d28d9);color:#fff;border-radius:7px;font-family:inherit}
+.btn-add:hover,.btn-f:hover{opacity:.85}
+.tw{background:var(--s);border:1px solid var(--b);border-radius:12px;overflow:hidden}
+.th{padding:.9rem 1.4rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--b)}
+.tt{font-weight:600}
+.cb{background:var(--s2);padding:.2rem .6rem;border-radius:999px;font-size:.78rem;color:var(--m)}
+table{width:100%;border-collapse:collapse}
+thead th{padding:.75rem 1.2rem;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--m);border-bottom:1px solid var(--b)}
+tbody tr{border-bottom:1px solid var(--b);transition:.15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--s2)}
+td{padding:.85rem 1.2rem;font-size:.88rem;vertical-align:middle}
+.badge{padding:.2rem .6rem;border-radius:999px;font-size:.73rem;font-weight:500}
+.bg{background:rgba(16,185,129,.15);color:var(--g)}
+.br{background:rgba(239,68,68,.15);color:var(--r)}
+.by{background:rgba(245,158,11,.15);color:var(--y)}
+.qty{font-weight:600}.qty.lo{color:var(--y)}
+.price{font-weight:600;color:var(--a2)}
+.acts{display:flex;gap:.4rem}
+.be{background:rgba(59,130,246,.1);color:var(--bl);border:1px solid rgba(59,130,246,.3)}
+.bd{background:rgba(239,68,68,.1);color:var(--r);border:1px solid rgba(239,68,68,.3)}
+.pg{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.4rem;border-top:1px solid var(--b)}
+.pi{font-size:.82rem;color:var(--m)}
+.pbs{display:flex;gap:.4rem}
+.empty{text-align:center;padding:3.5rem 2rem;color:var(--m)}
+.spin{display:inline-block;width:28px;height:28px;border:3px solid var(--b);border-top-color:var(--a);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* OVERLAY */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);z-index:200;display:none;place-items:center}
+.ov.op{display:grid}
+.modal{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:1.75rem;width:90%;max-width:460px;animation:su .22s ease}
+@keyframes su{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.35rem}
+.mt{font-size:1.1rem;font-weight:700}
+.xb{background:none;border:none;color:var(--m);cursor:pointer;font-size:1.3rem;line-height:1}
+.xb:hover{color:var(--t)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.mfooter{display:flex;gap:.65rem;justify-content:flex-end;margin-top:1.35rem}
+.btn-cancel{background:var(--s2);color:var(--t);border:1px solid var(--b);border-radius:7px;font-family:inherit;padding:.6rem 1.1rem;font-size:.88rem;cursor:pointer}
+.btn-save{background:linear-gradient(135deg,var(--a),#6d28d9);color:#fff;border:none;border-radius:7px;font-family:inherit;padding:.6rem 1.25rem;font-size:.88rem;font-weight:600;cursor:pointer}
+.btn-save:hover,.btn-cancel:hover{opacity:.85}
+/* TOASTS */
+.toasts{position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;gap:.5rem;z-index:999}
+.toast{padding:.75rem 1.1rem;border-radius:9px;font-size:.88rem;font-weight:500;min-width:240px;display:flex;align-items:center;gap:.6rem;animation:ti .28s ease;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast-s{background:var(--g);color:#fff}.toast-e{background:var(--r);color:#fff}
+@keyframes ti{from{transform:translateX(110%)}to{transform:translateX(0)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">📦</div>
+      <h1>Inventory Manager</h1>
+      <p>Sign in to access your dashboard</p>
+    </div>
+    <div class="demo-hint">
+      <strong>Demo credentials</strong><br>
+      Admin &nbsp;— admin@inventory.com / admin123<br>
+      Manager — manager@inventory.com / manager123<br>
+      Staff &nbsp;&nbsp;— staff@inventory.com / staff123
+    </div>
+    <div class="fg"><label>Email</label><input type="email" id="lEmail" placeholder="admin@inventory.com"/></div>
+    <div class="fg"><label>Password</label><input type="password" id="lPass" placeholder="••••••"/></div>
+    <div class="err" id="lErr"></div>
+    <br>
+    <button class="btn btn-primary" onclick="doLogin()">Sign In →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView">
+  <header>
+    <div class="logo"><div class="logo-i">📦</div>Inventory Manager</div>
+    <div class="hdr-r">
+      <div class="user-chip">
+        <span id="hdrName"></span>
+        <span class="role-badge" id="hdrRole"></span>
+      </div>
+      <button class="btn-sm btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </header>
+  <main>
+    <div class="stats">
+      <div class="sc" style="--gc:linear-gradient(90deg,#7c3aed,#6d28d9)"><div class="lbl">Total Products</div><div class="val" id="sTotal">—</div><div class="ico">📦</div></div>
+      <div class="sc" style="--gc:linear-gradient(90deg,#10b981,#059669)"><div class="lbl">In Stock</div><div class="val" id="sIn">—</div><div class="ico">✅</div></div>
+      <div class="sc" style="--gc:linear-gradient(90deg,#f59e0b,#d97706)"><div class="lbl">Low Stock</div><div class="val" id="sLow">—</div><div class="ico">⚠️</div></div>
+      <div class="sc" style="--gc:linear-gradient(90deg,#06b6d4,#0891b2)"><div class="lbl">Total Value</div><div class="val" id="sVal">—</div><div class="ico">💰</div></div>
+    </div>
+    <div class="controls">
+      <div class="sw"><span class="si">🔍</span><input type="text" id="srch" placeholder="Search by name…"/></div>
+      <div class="ctrls-r">
+        <select id="sortBy" class="btn-f btn-sm"><option value="createdAt">Date</option><option value="price">Price</option><option value="quantity">Quantity</option><option value="productName">Name</option></select>
+        <select id="sortOrd" class="btn-f btn-sm"><option value="desc">Desc</option><option value="asc">Asc</option></select>
+        <button class="btn-sm btn-f" id="btnLow" onclick="toggleLow()">⚠️ Low Stock</button>
+        <button class="btn-sm btn-add" id="btnAdd" onclick="openAdd()" style="display:none">＋ Add</button>
+      </div>
+    </div>
+    <div class="tw">
+      <div class="th"><span class="tt">Products</span><span class="cb" id="cnt">0</span></div>
+      <div id="tbody"><div class="empty"><div class="spin"></div></div></div>
+      <div class="pg" id="pgbar" style="display:none">
+        <span class="pi" id="pginfo"></span>
+        <div class="pbs">
+          <button class="btn-sm btn-f" onclick="pg(-1)">← Prev</button>
+          <button class="btn-sm btn-f" onclick="pg(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="ov" id="ov" onclick="ovClick(event)">
+  <div class="modal">
+    <div class="mh"><span class="mt" id="mTitle">Add Product</span><button class="xb" onclick="closeM()">×</button></div>
+    <form onsubmit="submitM(event)">
+      <div id="createF">
+        <div class="fg"><label>Product Name *</label><input type="text" id="fName" placeholder="e.g. Wireless Keyboard"/></div>
+        <div class="mrow">
+          <div class="fg"><label>SKU *</label><input type="text" id="fSku" placeholder="e.g. KB-001"/></div>
+          <div class="fg"><label>Category</label><input type="text" id="fCat" placeholder="Electronics"/></div>
+        </div>
+        <div class="fg"><label>Supplier</label><input type="text" id="fSup" placeholder="Supplier name"/></div>
+      </div>
+      <div class="mrow">
+        <div class="fg"><label>Quantity *</label><input type="number" id="fQty" placeholder="0" min="0"/></div>
+        <div class="fg"><label>Price ($) *</label><input type="number" id="fPrice" placeholder="0.00" min="0.01" step="0.01"/></div>
+      </div>
+      <div class="fg"><label>Reorder Level</label><input type="number" id="fRL" placeholder="5" min="0"/></div>
+      <div class="mfooter">
+        <button type="button" class="btn-cancel" onclick="closeM()">Cancel</button>
+        <button type="submit" class="btn-save" id="mSave">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const API='/api';
+let token=localStorage.getItem('inv_token')||'';
+let user=JSON.parse(localStorage.getItem('inv_user')||'null');
+let page=1,totalPages=1,lowMode=false,editId=null,srchT=null;
+
+const h=()=>({Authorization:`Bearer ${token}`,'Content-Type':'application/json'});
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+async function doLogin(){
+  const email=document.getElementById('lEmail').value.trim();
+  const pass=document.getElementById('lPass').value;
+  document.getElementById('lErr').textContent='';
+  if(!email||!pass){document.getElementById('lErr').textContent='Email and password required';return;}
+  try{
+    const r=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.message);
+    token=d.token; user=d.user;
+    localStorage.setItem('inv_token',token);
+    localStorage.setItem('inv_user',JSON.stringify(user));
+    showApp();
+  }catch(e){document.getElementById('lErr').textContent=e.message;}
+}
+document.getElementById('lEmail').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lPass').focus();});
+document.getElementById('lPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function logout(){
+  token='';user=null;
+  localStorage.removeItem('inv_token');localStorage.removeItem('inv_user');
+  document.getElementById('appView').style.display='none';
+  document.getElementById('loginView').style.display='flex';
+}
+
+function showApp(){
+  document.getElementById('loginView').style.display='none';
+  document.getElementById('appView').style.display='block';
+  document.getElementById('hdrName').textContent=user?.name||'User';
+  document.getElementById('hdrRole').textContent=user?.role||'';
+  // Show Add button for admin/manager
+  if(user?.role==='admin'||user?.role==='manager'){
+    document.getElementById('btnAdd').style.display='inline-flex';
+  }
+  loadProducts();
+}
+
+// Auto-login if token exists
+if(token&&user)showApp();
+else{document.getElementById('loginView').style.display='flex';}
+
+// ── Data ──────────────────────────────────────────────────────────────────────
+async function apiFetch(url,opts={}){
+  const r=await fetch(url,{...opts,headers:{...h(),...(opts.headers||{})}});
+  const d=await r.json();
+  if(r.status===401){logout();return null;}
+  return{ok:r.ok,status:r.status,data:d};
+}
+
+async function loadProducts(){
+  const q=document.getElementById('srch').value.trim();
+  const sort=document.getElementById('sortBy').value;
+  const ord=document.getElementById('sortOrd').value;
+  let url;
+  if(lowMode) url=`${API}/products/low-stock`;
+  else if(q) url=`${API}/products/search?name=${encodeURIComponent(q)}`;
+  else url=`${API}/products?page=${page}&limit=8&sort=${sort}&order=${ord}`;
+
+  document.getElementById('tbody').innerHTML='<div class="empty"><div class="spin"></div></div>';
+  const res=await apiFetch(url);
+  if(!res)return;
+  const d=res.data;
+  const prods=d.products||[];
+  document.getElementById('cnt').textContent=d.total??d.count??prods.length;
+
+  if(!lowMode&&!q){
+    totalPages=d.totalPages||1;
+    renderPg(d.total);
+  }else{totalPages=1;document.getElementById('pgbar').style.display='none';}
+
+  renderTable(prods);
+  loadStats();
+}
+
+async function loadStats(){
+  const res=await apiFetch(`${API}/stats`);
+  if(!res||!res.ok)return;
+  const s=res.data.stats||{};
+  document.getElementById('sTotal').textContent=s.totalProducts??'—';
+  document.getElementById('sLow').textContent=s.lowStockCount??'—';
+  document.getElementById('sVal').textContent=s.totalInventoryValue!=null?'$'+s.totalInventoryValue.toLocaleString():'—';
+  // inStock from products
+  const r2=await apiFetch(`${API}/products?limit=1000`);
+  if(r2?.ok){const ps=r2.data.products||[];document.getElementById('sIn').textContent=ps.filter(p=>p.instock).length;}
+}
+
+function renderTable(prods){
+  if(!prods.length){document.getElementById('tbody').innerHTML='<div class="empty"><div style="font-size:2.5rem">📭</div><p style="margin-top:.5rem">No products found</p></div>';return;}
+  const isAdmin=user?.role==='admin'||user?.role==='manager';
+  document.getElementById('tbody').innerHTML=`<table>
+  <thead><tr><th>Product</th><th>SKU</th><th>Qty</th><th>Price</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>${prods.map(p=>`<tr>
+    <td><strong>${esc(p.productName)}</strong>${p.supplier?`<br><small style="color:var(--m)">${esc(p.supplier)}</small>`:''}</td>
+    <td><code style="background:var(--s2);padding:.15rem .4rem;border-radius:4px;font-size:.78rem">${esc(p.sku)}</code></td>
+    <td><span class="qty ${p.quantity<p.reorderLevel?'lo':''}">${p.quantity}${p.quantity<p.reorderLevel?' ⚠️':''}</span></td>
+    <td><span class="price">$${Number(p.price).toFixed(2)}</span></td>
+    <td>${esc(p.category)||'—'}</td>
+    <td><span class="badge ${p.instock?'bg':'br'}">${p.instock?'✓ In Stock':'✗ Out'}</span></td>
+    <td><div class="acts">
+      ${isAdmin?`<button class="btn-sm be" onclick="openEdit('${p._id}',${p.quantity},${p.price})">✏️</button>`:''}
+      ${user?.role==='admin'?`<button class="btn-sm bd" onclick="del('${p._id}','${esc(p.productName)}')">🗑️</button>`:''}
+    </div></td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+function renderPg(total){
+  const pg=document.getElementById('pgbar');
+  if(totalPages<=1&&total<=8){pg.style.display='none';return;}
+  pg.style.display='flex';
+  document.getElementById('pginfo').textContent=`Page ${page} of ${totalPages}`;
+}
+
+function pg(d){page=Math.max(1,Math.min(totalPages,page+d));loadProducts();}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+function toggleLow(){lowMode=!lowMode;page=1;document.getElementById('btnLow').classList.toggle('on',lowMode);document.getElementById('srch').disabled=lowMode;loadProducts();}
+document.getElementById('srch').addEventListener('input',()=>{clearTimeout(srchT);page=1;srchT=setTimeout(loadProducts,380);});
+document.getElementById('sortBy').addEventListener('change',()=>{page=1;loadProducts();});
+document.getElementById('sortOrd').addEventListener('change',()=>{page=1;loadProducts();});
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+function openAdd(){editId=null;document.getElementById('mTitle').textContent='Add Product';document.getElementById('mSave').textContent='Save Product';document.getElementById('createF').style.display='block';document.getElementById('ov').classList.add('op');document.querySelectorAll('#ov input').forEach(i=>i.value='');}
+function openEdit(id,qty,price){editId=id;document.getElementById('mTitle').textContent='Update Product';document.getElementById('mSave').textContent='Update';document.getElementById('createF').style.display='none';document.getElementById('fQty').value=qty;document.getElementById('fPrice').value=price;document.getElementById('fRL').value='';document.getElementById('ov').classList.add('op');}
+function closeM(){document.getElementById('ov').classList.remove('op');}
+function ovClick(e){if(e.target===document.getElementById('ov'))closeM();}
+
+async function submitM(e){
+  e.preventDefault();
+  if(editId){
+    const body={};
+    const q=document.getElementById('fQty').value;
+    const p=document.getElementById('fPrice').value;
+    const rl=document.getElementById('fRL').value;
+    if(q!=='')body.quantity=Number(q);
+    if(p!=='')body.price=Number(p);
+    if(rl!=='')body.reorderLevel=Number(rl);
+    const res=await apiFetch(`${API}/products/${editId}`,{method:'PUT',body:JSON.stringify(body)});
+    if(res?.ok){toast('Product updated','s');closeM();loadProducts();}
+    else toast(res?.data?.message||'Update failed','e');
+  }else{
+    const body={
+      productName:document.getElementById('fName').value.trim(),
+      sku:document.getElementById('fSku').value.trim(),
+      quantity:Number(document.getElementById('fQty').value),
+      price:Number(document.getElementById('fPrice').value),
+      category:document.getElementById('fCat').value.trim()||undefined,
+      supplier:document.getElementById('fSup').value.trim()||undefined,
+      reorderLevel:document.getElementById('fRL').value?Number(document.getElementById('fRL').value):undefined,
+    };
+    const res=await apiFetch(`${API}/products`,{method:'POST',body:JSON.stringify(body)});
+    if(res?.ok){toast('Product created','s');closeM();page=1;loadProducts();}
+    else toast(res?.data?.message||'Create failed','e');
+  }
+}
+
+async function del(id,name){
+  if(!confirm(`Delete "${name}"?`))return;
+  const res=await apiFetch(`${API}/products/${id}`,{method:'DELETE'});
+  if(res?.ok){toast('Deleted','s');loadProducts();}
+  else toast(res?.data?.message||'Delete failed','e');
+}
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg,t='s'){const el=document.createElement('div');el.className=`toast toast-${t}`;el.textContent=(t==='s'?'✓ ':'✗ ')+msg;document.getElementById('toasts').appendChild(el);setTimeout(()=>el.remove(),3200);}
+</script>
+</body>
+</html>
